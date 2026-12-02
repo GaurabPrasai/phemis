@@ -20,8 +20,12 @@ ENV PYTHONUNBUFFERED=1 \
     PORT=10000 \
     DEBUG=False
 
-# Run as a non-root user.
-RUN useradd -m -u 1000 user
+# Run as a non-root user. The work directory itself must be owned by that
+# user, otherwise collectstatic (and the sqlite file created by migrations)
+# cannot write into it at build or run time.
+RUN useradd -m -u 1000 user \
+    && mkdir -p /home/user/app \
+    && chown user:user /home/user/app
 WORKDIR /home/user/app
 
 COPY --chown=user backend/requirements.txt ./requirements.txt

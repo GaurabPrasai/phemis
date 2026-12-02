@@ -1,0 +1,12 @@
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/venv
+**/.venv
+**/.git
+**/.env
+**/db.sqlite3
+backend/staticfiles
+backend/staticfiles_public
+backend/azure
+frontend/build

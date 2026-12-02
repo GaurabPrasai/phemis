@@ -26,7 +26,7 @@ SECRET_KEY = config("SECRET_KEY", default="django-insecure-development-key-123")
 DEBUG = config("DEBUG", default=True, cast=bool)
 
 ALLOWED_HOSTS = config(
-    "ALLOWED_HOSTS", default=".azurewebsites.net,localhost,127.0.0.1", cast=lambda v: [s.strip() for s in v.split(",") if s.strip()],
+    "ALLOWED_HOSTS", default=".hf.space,.azurewebsites.net,localhost,127.0.0.1", cast=lambda v: [s.strip() for s in v.split(",") if s.strip()],
 )
 
 # Application definition
@@ -56,6 +56,10 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# Hugging Face shows the Space inside an iframe on huggingface.co.
+if config("ALLOW_IFRAME_EMBED", default=False, cast=bool):
+    MIDDLEWARE.remove("django.middleware.clickjacking.XFrameOptionsMiddleware")
+
 CORS_ALLOW_ALL_ORIGINS = DEBUG
 CORS_ALLOWED_ORIGINS = config(
     "CORS_ALLOWED_ORIGINS",
@@ -63,9 +67,15 @@ CORS_ALLOWED_ORIGINS = config(
     cast=lambda v: [s.strip() for s in v.split(",") if s.strip()],
 )
 
-# Azure App Service terminates TLS and forwards plain HTTP with
-# X-Forwarded-Proto, so Django must trust that header to report
-# secure requests (needed for CSRF origin checks and admin logins).
+CSRF_TRUSTED_ORIGINS = config(
+    "CSRF_TRUSTED_ORIGINS",
+    default="https://*.hf.space",
+    cast=lambda v: [s.strip() for s in v.split(",") if s.strip()],
+)
+
+# Any TLS-terminating proxy (Azure App Service, Hugging Face) forwards
+# plain HTTP with X-Forwarded-Proto, so Django must trust that header to
+# report secure requests (needed for CSRF origin checks and admin logins).
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 ROOT_URLCONF = "movie_recommender_project.urls"

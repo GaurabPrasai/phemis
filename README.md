@@ -2,7 +2,7 @@
 
 **Find a film for how you feel.** Pick a mood, and Phemis suggests ten films that fit it. Or start from a movie you already love and get similar ones.
 
-**Live demo:** <https://gaurabprasai-phemis.hf.space>
+**Live demo:** <https://phemis.onrender.com>
 
 ## Features
 
@@ -36,7 +36,7 @@ Mood ranking is plain NumPy, with no LLM and no TMDB call while you browse.
 | Backend | Python 3.10 to 3.12, Django 5, Django REST Framework, pandas, NumPy, WhiteNoise, Gunicorn |
 | Frontend | React 18 (Create React App), plain CSS, axios |
 | Data | TMDB 5000-style movie dataset, TMDB API for metadata |
-| Hosting | Hugging Face Spaces (free Docker Space; one app serves both the API and the built React site) |
+| Hosting | Render (free Docker web service; one app serves both the API and the built React site) |
 
 ## Getting started
 
@@ -159,14 +159,13 @@ npm run build                       # production build
 
 ## Deployment
 
-The whole app runs as **one Hugging Face Docker Space**: Django serves the API and the built React bundle from the same address, so there is no CORS setup and only one process to keep warm.
+The whole app runs as **one Render Docker web service**: Django serves the API and the built React bundle from the same address, so there is no CORS setup and only one process to keep warm. The service is declared in [`render.yaml`](render.yaml).
 
 ```bash
-export HF_TOKEN=hf_...
-python scripts/deploy_hf.py
+git push origin main     # Render builds deploy/docker/Dockerfile and deploys
 ```
 
-The deploy script stages a clean copy of the source (without the Git LFS pointers), uploads it to the Space, and the Docker build downloads the real models. A free Space sleeps after 48 hours without traffic, so free external monitors ping it to keep it awake. See [DEPLOYMENT.md](DEPLOYMENT.md) for the one-time setup, keep-alive monitors and troubleshooting.
+The Docker build downloads the real models from Hugging Face at build time, so no large binary is committed. A free Render service sleeps after 15 idle minutes, so free external monitors ping `/api/health/` to keep it awake. See [DEPLOYMENT.md](DEPLOYMENT.md) for the one-time Blueprint setup, the 512 MB memory budget, keep-alive monitors and troubleshooting.
 
 ## Rebuilding the movie metadata
 

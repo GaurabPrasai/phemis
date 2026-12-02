@@ -1,16 +1,18 @@
 name: keepalive
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    # Render sleeps a free service after 15 idle minutes, so ping every 5.
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping the Space
+      - name: Ping the app
         run: |
+          # A sleeping free instance takes up to a minute to answer.
           for i in 1 2 3; do
-            curl -fsS --max-time 60 https://gaurabprasai-phemis.hf.space/api/health/ && exit 0
+            curl -fsS --max-time 90 https://phemis.onrender.com/api/health/ && exit 0
             sleep 30
           done
           exit 1

@@ -113,9 +113,9 @@ Open http://localhost:3000.
 | Variable | Where | Purpose |
 |---|---|---|
 | `TMDB_API_KEY` | backend | Poster lookups and rebuilding the metadata |
-| `SECRET_KEY` | backend | Django secret (generated once on Azure) |
+| `SECRET_KEY` | backend | Django secret (generated once for production) |
 | `DEBUG` | backend | `True` by default locally, `False` in production |
-| `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` | backend | Set automatically by the Azure deploy script |
+| `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | backend | Set by the deployment configuration |
 | `REACT_APP_API_URL` | frontend | API base URL. Leave empty in production (same origin) |
 
 The frontend never needs a TMDB key. Never put secrets in anything under `frontend/`, because they end up in the public JavaScript.

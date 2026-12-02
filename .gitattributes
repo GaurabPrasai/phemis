@@ -1,0 +1,7 @@
+# The Docker Space runs on Linux; keep these files LF even on Windows checkouts.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+.gitattributes text eol=lf

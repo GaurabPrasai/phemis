@@ -14,13 +14,13 @@ RUN npm run build
 # ---------- Stage 2: Django app ----------
 FROM python:3.12-slim
 
+# Render injects PORT at runtime; 10000 is its default.
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PORT=7860 \
-    DEBUG=False \
-    ALLOW_IFRAME_EMBED=True
+    PORT=10000 \
+    DEBUG=False
 
-# Hugging Face Spaces runs containers as user id 1000.
+# Run as a non-root user.
 RUN useradd -m -u 1000 user
 WORKDIR /home/user/app
 
@@ -37,5 +37,5 @@ RUN python scripts/fetch_models.py
 
 RUN python manage.py collectstatic --noinput
 
-EXPOSE 7860
+EXPOSE 10000
 CMD ["bash", "startup.sh"]

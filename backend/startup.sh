@@ -31,7 +31,7 @@ log "starting gunicorn on 0.0.0.0:${PORT}"
 exec gunicorn \
     --name movie-recommender \
     --bind "0.0.0.0:${PORT}" \
-    --workers 2 \
+    --workers "${WEB_CONCURRENCY:-2}" \
     --threads 2 \
     --timeout 120 \
     --preload \

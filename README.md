@@ -2,7 +2,7 @@
 
 **Find a film for how you feel.** Pick a mood, and Phemis suggests ten films that fit it. Or start from a movie you already love and get similar ones.
 
-<!-- Live demo: add your link here once the Azure app is up, e.g. https://phemis.azurewebsites.net -->
+**Live demo:** <https://gaurabprasai-phemis.hf.space>
 
 ## Features
 
@@ -36,7 +36,7 @@ Mood ranking is plain NumPy, with no LLM and no TMDB call while you browse.
 | Backend | Python 3.10 to 3.12, Django 5, Django REST Framework, pandas, NumPy, WhiteNoise, Gunicorn |
 | Frontend | React 18 (Create React App), plain CSS, axios |
 | Data | TMDB 5000-style movie dataset, TMDB API for metadata |
-| Hosting | Azure App Service (one app serves both the API and the built React site) |
+| Hosting | Hugging Face Spaces (free Docker Space; one app serves both the API and the built React site) |
 
 ## Getting started
 
@@ -159,15 +159,14 @@ npm run build                       # production build
 
 ## Deployment
 
-The whole app runs as **one Azure App Service**: Django serves the API and the built React bundle from the same address, so there is no CORS setup and only one process to keep warm.
+The whole app runs as **one Hugging Face Docker Space**: Django serves the API and the built React bundle from the same address, so there is no CORS setup and only one process to keep warm.
 
 ```bash
-az login
-export TMDB_API_KEY="your_tmdb_key"
-bash backend/azure/azure-deploy.sh
+export HF_TOKEN=hf_...
+python scripts/deploy_hf.py
 ```
 
-The script is safe to re-run. The first deploy on a new app can take 10 minutes or more while Azure installs the Python packages, and Azure may report a 504 timeout even though the deploy is still running. See [DEPLOYMENT.md](DEPLOYMENT.md) for the full guide, troubleshooting and how to rename the app.
+The deploy script stages a clean copy of the source (without the Git LFS pointers), uploads it to the Space, and the Docker build downloads the real models. A free Space sleeps after 48 hours without traffic, so free external monitors ping it to keep it awake. See [DEPLOYMENT.md](DEPLOYMENT.md) for the one-time setup, keep-alive monitors and troubleshooting.
 
 ## Rebuilding the movie metadata
 

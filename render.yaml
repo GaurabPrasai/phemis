@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: phemis
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: .
+    dockerfilePath: ./deploy/docker/Dockerfile
+    healthCheckPath: /api/health/
+    autoDeployTrigger: commit
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "false"
+      # The free instance has 512 MB RAM. One gunicorn worker keeps the
+      # 185 MB similarity matrix plus Django under that ceiling.
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: TMDB_API_KEY
+        sync: false
